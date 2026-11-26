@@ -1,18 +1,19 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
-import { UserService } from '../services/user.service';
+import { Store } from '@ngxs/store';
+import { AuthState } from '../store/auth.state';
 
 /**
- * Guard de sécurité (TP 05) :
- * Vérifie qu'un utilisateur est connecté avant d'autoriser l'accès aux pages protégées
- * (création/modification de pollution et gestion des utilisateurs).
- * Si aucun utilisateur n'est connecté, redirige proprement vers /signup.
+ * Guard fonctionnel (Exercice 05) :
+ * Lit l'état d'authentification dans le Store NGXS.
+ * Si isAuthenticated est faux, redirige vers la page de connexion/inscription.
  */
 export const authGuard: CanActivateFn = () => {
-  const userService = inject(UserService);
+  const store = inject(Store);
   const router = inject(Router);
 
-  if (userService.currentUser()) {
+  const isAuthenticated = store.selectSnapshot(AuthState.isAuthenticated);
+  if (isAuthenticated) {
     return true;
   }
 
@@ -20,4 +21,3 @@ export const authGuard: CanActivateFn = () => {
     queryParams: { authRequired: 'true' }
   });
 };
-

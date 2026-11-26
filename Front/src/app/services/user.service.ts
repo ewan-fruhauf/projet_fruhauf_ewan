@@ -1,45 +1,22 @@
-import { Injectable, inject, signal } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
+import { Store } from '@ngxs/store';
 import { environment } from '../../environments/environment';
 import { User, UserSignUp, UserResponse } from '../models/user.model';
-
-const DEFAULT_AGENT: User = {
-  id: 1,
-  login: 'agent_eco',
-  nom: 'Martin',
-  prenom: 'Alex',
-  role: 'Agent de terrain',
-  email: 'alex.martin@terrashield.org'
-};
+import { AuthState } from '../store/auth.state';
+import { Login, Logout } from '../store/auth.actions';
 
 @Injectable({
   providedIn: 'root'
 })
 export class UserService {
   private http = inject(HttpClient);
+  private store = inject(Store);
   private readonly endpoint = `${environment.apiUrl}/users`;
 
-  // Signal contenant l'utilisateur connecté (ou null si déconnecté)
-  currentUser = signal<User | null>(this.loadInitialUser());
-
-  private loadInitialUser(): User | null {
-    try {
-      // Si l'utilisateur a cliqué sur "Déconnexion", on reste déconnecté (utile pour tester le Guard)
-      if (sessionStorage.getItem('isLoggedOut') === 'true') {
-        return null;
-      }
-      const saved = sessionStorage.getItem('currentUser');
-      if (saved) {
-        return JSON.parse(saved);
-      }
-    } catch {
-      // Ignorer en cas d'erreur de lecture
-    }
-    // Par défaut au premier lancement, on connecte l'agent de démonstration
-    sessionStorage.setItem('currentUser', JSON.stringify(DEFAULT_AGENT));
-    return DEFAULT_AGENT;
-  }
+  // Sélecteur NGXS contenant l'utilisateur connecté (persistant dans localStorage via @ngxs/storage-plugin)
+  readonly currentUser = this.store.selectSignal(AuthState.user);
 
   // 1. GET /api/users : Liste tous les utilisateurs
   getUsers(): Observable<User[]> {
@@ -61,7 +38,7 @@ export class UserService {
     return this.http.delete<{ success: boolean; message: string; id: number | string }>(`${this.endpoint}/${id}`);
   }
 
-  // 5. POST /api/users/login : Authentification fictive
+  // 5. POST /api/users/login : Authentification fictive synchronisée avec NGXS
   login(credentials: { login: string; password?: string }): Observable<UserResponse> {
     return this.http.post<UserResponse>(`${this.endpoint}/login`, credentials).pipe(
       tap((response) => {
@@ -72,20 +49,24 @@ export class UserService {
     );
   }
 
-  // Met à jour l'utilisateur connecté dans le signal et dans la session
+  // Met à jour l'utilisateur connecté dans le Store NGXS
   setCurrentUser(user: User | null): void {
     if (user) {
-      sessionStorage.removeItem('isLoggedOut');
-      sessionStorage.setItem('currentUser', JSON.stringify(user));
+      this.store.dispatch(
+        new Login({
+          id: Number(user.id) || 1,
+          email: user.email,
+          nom: `${user.prenom || ''} ${user.nom || ''}`.trim() || user.login,
+          role: user.role || 'Agent de terrain'
+        })
+      );
     } else {
-      sessionStorage.removeItem('currentUser');
-      sessionStorage.setItem('isLoggedOut', 'true');
+      this.store.dispatch(new Logout());
     }
-    this.currentUser.set(user);
   }
 
-  // Déconnecte l'utilisateur actuel
+  // Déconnecte l'utilisateur actuel via l'action NGXS Logout
   logout(): void {
-    this.setCurrentUser(null);
+    this.store.dispatch(new Logout());
   }
 }

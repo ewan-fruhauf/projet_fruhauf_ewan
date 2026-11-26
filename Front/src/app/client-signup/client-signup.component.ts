@@ -3,9 +3,12 @@ import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators, AbstractControl, ValidationErrors } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
+import { Store } from '@ngxs/store';
 import { UserService } from '../services/user.service';
 import { UserSignUp, UserResponse } from '../models/user.model';
 import { environment } from '../../environments/environment';
+import { AuthState } from '../store/auth.state';
+import { Login } from '../store/auth.actions';
 
 // Vérifie que le mot de passe et sa confirmation sont identiques
 function passwordMatchValidator(group: AbstractControl): ValidationErrors | null {
@@ -24,12 +27,14 @@ function passwordMatchValidator(group: AbstractControl): ValidationErrors | null
 })
 export class ClientSignupComponent implements OnInit {
   private userService = inject(UserService);
+  private store = inject(Store);
   private fb = inject(FormBuilder);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
 
   readonly apiUrl = environment.apiUrl;
-  readonly currentUser = this.userService.currentUser;
+  readonly isAuthenticated = this.store.selectSignal(AuthState.isAuthenticated);
+  readonly currentUser = this.store.selectSignal(AuthState.user);
 
   isLoading = signal<boolean>(false);
   isSubmitted = signal<boolean>(false);
@@ -51,20 +56,18 @@ export class ClientSignupComponent implements OnInit {
     // Écoute réactive des paramètres d'URL pour détecter à tout moment un blocage par AuthGuard
     this.route.queryParamMap.subscribe(params => {
       const authRequired = params.get('authRequired') === 'true';
-      this.authGuardTriggered.set(authRequired && !this.currentUser());
+      this.authGuardTriggered.set(authRequired && !this.isAuthenticated());
     });
   }
 
-  // Connexion rapide en 1 clic (pratique pour tester le Guard sans remplir tout le formulaire)
+  // Connexion rapide via le Store NGXS (action Login)
   quickLogin(): void {
-    this.userService.setCurrentUser({
-      id: 1,
-      login: 'agent_eco',
-      nom: 'Martin',
-      prenom: 'Alex',
-      role: 'Agent de terrain',
-      email: 'alex.martin@terrashield.org'
-    });
+    this.store.dispatch(
+      new Login({
+        email: 'alex.martin@terrashield.org',
+        nom: 'Alex Martin'
+      })
+    );
     this.authGuardTriggered.set(false);
     this.router.navigate(['/pollutions']);
   }
@@ -95,7 +98,14 @@ export class ClientSignupComponent implements OnInit {
         this.authGuardTriggered.set(false);
         this.apiResponse.set(response);
         if (response.user) {
-          this.userService.setCurrentUser(response.user);
+          this.store.dispatch(
+            new Login({
+              id: Number(response.user.id) || 1,
+              email: response.user.email,
+              nom: `${response.user.prenom || ''} ${response.user.nom || ''}`.trim() || response.user.login,
+              role: response.user.role || 'Agent de terrain'
+            })
+          );
         }
       },
       error: (error: HttpErrorResponse) => {

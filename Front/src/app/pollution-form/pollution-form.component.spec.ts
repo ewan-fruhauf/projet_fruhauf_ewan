@@ -2,7 +2,9 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter } from '@angular/router';
+import { provideStore } from '@ngxs/store';
 import { PollutionFormComponent } from './pollution-form.component';
+import { AuthState } from '../store/auth.state';
 
 describe('PollutionFormComponent', () => {
   let component: PollutionFormComponent;
@@ -14,7 +16,8 @@ describe('PollutionFormComponent', () => {
       providers: [
         provideRouter([]),
         provideHttpClient(),
-        provideHttpClientTesting()
+        provideHttpClientTesting(),
+        provideStore([AuthState])
       ]
     }).compileComponents();
 

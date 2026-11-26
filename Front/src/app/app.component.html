@@ -48,28 +48,33 @@
       </a>
     </nav>
 
-    <!-- Badge utilisateur connecté & Indicateur API -->
+    <!-- Badge utilisateur connecté (NGXS Store) & Indicateur API -->
     <div class="nav-user-section">
       <div class="api-status-badge" [title]="'API configurée : ' + apiUrl">
         <span class="pulse-dot"></span>
         <span class="api-env-label">API REST Node.js</span>
       </div>
 
-      @if (currentUser(); as user) {
-        <div class="user-pill" [title]="'Connecté en tant que ' + (user.role || 'Agent')">
+      @if (isAuthenticated()) {
+        <div class="user-pill" [title]="'Connecté en tant que ' + (currentUser()?.role || 'Agent')">
           <span class="user-avatar">🟢</span>
           <span class="user-text">
-            {{ user.prenom }} {{ user.nom }} ({{ user.role || 'Agent' }})
+            {{ username() }} ({{ currentUser()?.role || 'Agent' }})
           </span>
-          <button type="button" class="btn-logout-mini" (click)="logout()" title="Se déconnecter (pour tester le Guard)">
+          <button type="button" class="btn-logout-mini" (click)="logout()" title="Déconnexion">
             ✕
           </button>
         </div>
       } @else {
-        <a routerLink="/signup" class="user-pill" style="text-decoration: none; cursor: pointer;" title="Cliquez pour vous connecter">
-          <span class="user-avatar">🔒</span>
-          <span class="user-text">Non connecté</span>
-        </a>
+        <button
+          type="button"
+          class="user-pill"
+          style="cursor: pointer;"
+          (click)="login()"
+          title="Connexion simulée via NGXS Store">
+          <span class="user-avatar">⚡</span>
+          <span class="user-text">Connexion</span>
+        </button>
       }
     </div>
   </header>
@@ -86,7 +91,7 @@
   <!-- PIED DE PAGE -->
   <footer class="app-footer">
     <div class="footer-content">
-      <span>TP 05 — Route, Guards, Lazy Loading & Optimisation OnPush</span>
+      <span>Exercice 05 — NGXS Store (Login/Logout, Persistance & Guard)</span>
       <span class="footer-sep">•</span>
       <span>API Endpoints : <code>{{ apiUrl }}/pollutions</code> & <code>{{ apiUrl }}/users</code></span>
     </div>

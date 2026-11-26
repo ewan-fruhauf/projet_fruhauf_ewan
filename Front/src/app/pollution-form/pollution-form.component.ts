@@ -54,10 +54,10 @@ export class PollutionFormComponent implements OnInit {
   });
 
   ngOnInit(): void {
-    // Pré-remplit le nom de l'auteur avec l'utilisateur connecté via UserService
+    // Pré-remplit le nom de l'auteur avec l'utilisateur connecté via UserService / NGXS
     const user = this.userService.currentUser();
     if (user) {
-      const fullName = `${user.prenom || ''} ${user.nom || ''}`.trim() || user.login;
+      const fullName = user.nom || user.email;
       this.pollutionForm.patchValue({ auteur: fullName });
     }
 

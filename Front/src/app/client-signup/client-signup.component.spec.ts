@@ -2,10 +2,12 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter } from '@angular/router';
+import { provideStore } from '@ngxs/store';
 import { of, throwError } from 'rxjs';
 import { ClientSignupComponent } from './client-signup.component';
 import { UserService } from '../services/user.service';
 import { UserResponse } from '../models/user.model';
+import { AuthState } from '../store/auth.state';
 
 describe('ClientSignupComponent', () => {
   let component: ClientSignupComponent;
@@ -19,6 +21,7 @@ describe('ClientSignupComponent', () => {
         provideRouter([]),
         provideHttpClient(),
         provideHttpClientTesting(),
+        provideStore([AuthState]),
         UserService
       ]
     }).compileComponents();
@@ -64,7 +67,7 @@ describe('ClientSignupComponent', () => {
     expect(component.signupForm.valid).toBeTrue();
   });
 
-  it('devrait appeler UserService.createUser et afficher le résultat en cas de succès', () => {
+  it('devrait appeler UserService.createUser et connecter dans le store NGXS en cas de succès', () => {
     const mockResponse: UserResponse = {
       success: true,
       message: 'Compte créé avec succès',
@@ -92,6 +95,7 @@ describe('ClientSignupComponent', () => {
 
     expect(userService.createUser).toHaveBeenCalled();
     expect(component.isSubmitted()).toBeTrue();
+    expect(component.isAuthenticated()).toBeTrue();
     expect(component.isLoading()).toBeFalse();
     expect(component.apiResponse()).toEqual(mockResponse);
 

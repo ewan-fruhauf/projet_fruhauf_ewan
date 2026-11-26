@@ -1,21 +1,24 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { provideStore } from '@ngxs/store';
 import { UserService } from './user.service';
 import { environment } from '../../environments/environment';
 import { UserSignUp, UserResponse } from '../models/user.model';
+import { AuthState } from '../store/auth.state';
 
 describe('UserService', () => {
   let service: UserService;
   let httpTesting: HttpTestingController;
 
   beforeEach(() => {
-    sessionStorage.clear();
+    localStorage.clear();
     TestBed.configureTestingModule({
       providers: [
         UserService,
         provideHttpClient(),
-        provideHttpClientTesting()
+        provideHttpClientTesting(),
+        provideStore([AuthState])
       ]
     });
 
@@ -25,7 +28,7 @@ describe('UserService', () => {
 
   afterEach(() => {
     httpTesting.verify();
-    sessionStorage.clear();
+    localStorage.clear();
   });
 
   it('devrait être créé', () => {
@@ -64,9 +67,17 @@ describe('UserService', () => {
     req.flush(mockResponse);
   });
 
-  it('devrait déconnecter l\'utilisateur avec logout()', () => {
+  it('devrait connecter puis déconnecter l\'utilisateur dans le store NGXS', () => {
+    service.setCurrentUser({
+      id: 1,
+      login: 'agent_eco',
+      email: 'alex@terrashield.org',
+      nom: 'Martin',
+      prenom: 'Alex'
+    });
+    expect(service.currentUser()?.nom).toBe('Alex Martin');
+
     service.logout();
     expect(service.currentUser()).toBeNull();
   });
 });
-

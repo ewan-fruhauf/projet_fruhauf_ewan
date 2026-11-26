@@ -1,8 +1,10 @@
 import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Router } from '@angular/router';
+import { Store } from '@ngxs/store';
 import { environment } from '../environments/environment';
-import { UserService } from './services/user.service';
+import { AuthState } from './store/auth.state';
+import { Login, Logout } from './store/auth.actions';
 
 @Component({
   selector: 'app-root',
@@ -13,16 +15,27 @@ import { UserService } from './services/user.service';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class AppComponent {
-  private userService = inject(UserService);
+  private store = inject(Store);
   private router = inject(Router);
 
   readonly apiUrl = environment.apiUrl;
 
-  // Lecture directe du signal de l'utilisateur connecté depuis UserService
-  readonly currentUser = this.userService.currentUser;
+  // Sélecteurs NGXS réactifs (Signals)
+  readonly isAuthenticated = this.store.selectSignal(AuthState.isAuthenticated);
+  readonly username = this.store.selectSignal(AuthState.username);
+  readonly currentUser = this.store.selectSignal(AuthState.user);
+
+  login(): void {
+    this.store.dispatch(
+      new Login({
+        email: 'alex.martin@terrashield.org',
+        nom: 'Alex Martin'
+      })
+    );
+  }
 
   logout(): void {
-    this.userService.logout();
+    this.store.dispatch(new Logout());
     this.router.navigate(['/signup']);
   }
 }
