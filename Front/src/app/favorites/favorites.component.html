@@ -1,0 +1,89 @@
+<div class="favorites-container">
+
+  <!-- En-tête -->
+  <div class="favorites-header">
+    <div class="header-titles">
+      <div class="badge-tag">MES FAVORIS ÉPINGLÉS</div>
+      <h2 class="section-title">Mes Favoris</h2>
+      <p class="section-subtitle">
+        Suivez vos signalements prioritaires sauvegardés localement ({{ countFavorites() }} enregistré{{ countFavorites() > 1 ? 's' : '' }})
+      </p>
+    </div>
+
+    @if (countFavorites() > 0) {
+      <button type="button" class="btn-clear-all" (click)="onClearFavorites()">
+        <span>🗑️ Vider tous mes favoris</span>
+      </button>
+    }
+  </div>
+
+  <!-- Notification toast discrète -->
+  @if (feedbackMessage()) {
+    <div class="toast-feedback">
+      <span>★</span>
+      <span>{{ feedbackMessage() }}</span>
+    </div>
+  }
+
+  <!-- État vide -->
+  @if (favorites().length === 0) {
+    <div class="empty-state-box">
+      <div class="empty-icon">☆</div>
+      <h3>Aucun favori enregistré</h3>
+      <p>Cliquez sur l'étoile d'un signalement dans la liste ou sa fiche détail pour l'épingler ici.</p>
+      <a routerLink="/pollutions" class="cyber-button btn-browse">
+        ← Voir les signalements
+      </a>
+    </div>
+  } @else {
+    <div class="cards-grid">
+      @for (p of favorites(); track p.id) {
+        <div class="pollution-card" (click)="goToDetail(p.id)">
+          <div class="card-media">
+            @if (p.photoUrl) {
+              <img [src]="p.photoUrl" [alt]="p.titre" class="card-img" loading="lazy">
+            } @else {
+              <div class="card-img-placeholder">
+                <span class="placeholder-icon">🌍</span>
+                <span class="placeholder-text">{{ p.type }}</span>
+              </div>
+            }
+
+            <div class="media-badges">
+              <span class="type-badge" [attr.data-type]="p.type">{{ p.type }}</span>
+              @if (p.gravite) {
+                <span class="gravite-badge" [attr.data-gravite]="p.gravite">{{ p.gravite }}</span>
+              }
+            </div>
+          </div>
+
+          <div class="card-content">
+            <div class="card-meta-top">
+              <span class="card-id">#{{ p.id }}</span>
+              <span class="card-date">📅 {{ p.dateObservation | date:'dd/MM/yyyy' }}</span>
+            </div>
+
+            <h3 class="card-title" [title]="p.titre">{{ p.titre }}</h3>
+
+            <div class="card-location">
+              <span class="loc-icon">📍</span>
+              <span class="loc-text" [title]="p.lieu">{{ p.lieu }}</span>
+            </div>
+
+            <p class="card-desc">{{ p.description }}</p>
+          </div>
+
+          <div class="card-actions" (click)="$event.stopPropagation()">
+            <button type="button" class="action-btn btn-view" (click)="goToDetail(p.id)">
+              <span>👁️ Détails</span>
+            </button>
+            <button type="button" class="action-btn btn-remove-fav" (click)="onRemoveFavorite(p, $event)">
+              <span>★ Retirer des favoris</span>
+            </button>
+          </div>
+        </div>
+      }
+    </div>
+  }
+
+</div>
