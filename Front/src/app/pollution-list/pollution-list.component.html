@@ -164,6 +164,16 @@
                 <span class="gravite-badge" [attr.data-gravite]="p.gravite">{{ p.gravite }}</span>
               }
             </div>
+
+            <!-- Bouton favori contextuel -->
+            <button
+              type="button"
+              class="btn-favorite"
+              [class.is-favorite]="isFavorite(p.id)"
+              (click)="onToggleFavorite(p, $event)"
+              [title]="isFavorite(p.id) ? 'Retirer des favoris' : 'Ajouter aux favoris'">
+              {{ isFavorite(p.id) ? '★' : '☆' }}
+            </button>
           </div>
 
           <!-- Contenu de la carte -->

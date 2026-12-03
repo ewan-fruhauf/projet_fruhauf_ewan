@@ -6,6 +6,7 @@ import { provideStore } from '@ngxs/store';
 import { AppComponent } from './app.component';
 import { routes } from './app.routes';
 import { AuthState } from './store/auth.state';
+import { FavoritesState } from './core/states/favorites/favorites.state';
 
 describe('AppComponent', () => {
   beforeEach(async () => {
@@ -16,7 +17,7 @@ describe('AppComponent', () => {
         provideRouter(routes),
         provideHttpClient(),
         provideHttpClientTesting(),
-        provideStore([AuthState])
+        provideStore([AuthState, FavoritesState])
       ]
     }).compileComponents();
   });
@@ -45,6 +46,7 @@ describe('AppComponent', () => {
     const navText = compiled.querySelector('.nav-links')?.textContent;
     expect(navText).toContain('Pollutions');
     expect(navText).toContain('Déclarer');
+    expect(navText).toContain('Favoris');
     expect(navText).toContain('Utilisateurs');
     expect(navText).toContain('Inscription');
   });

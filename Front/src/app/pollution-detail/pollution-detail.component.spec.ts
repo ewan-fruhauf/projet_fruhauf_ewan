@@ -2,7 +2,9 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter } from '@angular/router';
+import { provideStore } from '@ngxs/store';
 import { PollutionDetailComponent } from './pollution-detail.component';
+import { FavoritesState } from '../core/states/favorites/favorites.state';
 
 describe('PollutionDetailComponent', () => {
   let component: PollutionDetailComponent;
@@ -14,7 +16,8 @@ describe('PollutionDetailComponent', () => {
       providers: [
         provideRouter([]),
         provideHttpClient(),
-        provideHttpClientTesting()
+        provideHttpClientTesting(),
+        provideStore([FavoritesState])
       ]
     }).compileComponents();
 

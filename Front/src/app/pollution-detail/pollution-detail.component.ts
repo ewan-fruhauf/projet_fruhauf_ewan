@@ -1,8 +1,11 @@
-import { Component, OnInit, ChangeDetectionStrategy, inject, signal } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
+import { Store } from '@ngxs/store';
 import { PollutionService } from '../services/pollution.service';
 import { Pollution } from '../models/pollution.model';
+import { FavoritesState } from '../core/states/favorites/favorites.state';
+import { RemoveFavorite, ToggleFavorite } from '../core/states/favorites/favorites.actions';
 
 @Component({
   selector: 'app-pollution-detail',
@@ -16,11 +19,19 @@ export class PollutionDetailComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private pollutionService = inject(PollutionService);
+  private store = inject(Store);
 
   pollution = signal<Pollution | null>(null);
   isLoading = signal<boolean>(true);
   errorMessage = signal<string | null>(null);
   isDeleting = signal<boolean>(false);
+  feedbackMessage = signal<string | null>(null);
+
+  readonly favoriteIds = this.store.selectSignal(FavoritesState.favoriteIds);
+  readonly isCurrentFavorite = computed(() => {
+    const p = this.pollution();
+    return p ? this.favoriteIds().has(String(p.id)) : false;
+  });
 
   ngOnInit(): void {
     const idParam = this.route.snapshot.paramMap.get('id');
@@ -49,6 +60,18 @@ export class PollutionDetailComponent implements OnInit {
     });
   }
 
+  onToggleFavorite(): void {
+    const p = this.pollution();
+    if (!p) return;
+
+    const wasFavorite = this.isCurrentFavorite();
+    this.store.dispatch(new ToggleFavorite(p));
+    this.feedbackMessage.set(
+      wasFavorite ? 'Signalement retiré de vos favoris.' : 'Signalement ajouté à vos favoris ★'
+    );
+    setTimeout(() => this.feedbackMessage.set(null), 3000);
+  }
+
   onDelete(): void {
     const p = this.pollution();
     if (!p || !confirm(`Voulez-vous vraiment supprimer définitivement « ${p.titre} » ?`)) {
@@ -59,6 +82,7 @@ export class PollutionDetailComponent implements OnInit {
     this.pollutionService.deletePollution(p.id).subscribe({
       next: () => {
         this.isDeleting.set(false);
+        this.store.dispatch(new RemoveFavorite(p.id));
         this.router.navigate(['/pollutions']);
       },
       error: (err) => {

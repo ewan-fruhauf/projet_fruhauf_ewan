@@ -32,6 +32,15 @@
       </a>
 
       <a 
+        routerLink="/favoris" 
+        routerLinkActive="active-link" 
+        class="nav-item">
+        <span class="nav-icon fav-star">★</span>
+        <span>Favoris</span>
+        <span class="fav-badge" [class.has-items]="countFavorites() > 0">{{ countFavorites() }}</span>
+      </a>
+
+      <a 
         routerLink="/users" 
         routerLinkActive="active-link" 
         class="nav-item">
@@ -91,7 +100,7 @@
   <!-- PIED DE PAGE -->
   <footer class="app-footer">
     <div class="footer-content">
-      <span>Exercice 05 — NGXS Store (Login/Logout, Persistance & Guard)</span>
+      <span>TP 06 — Gestion des Favoris (NGXS & Persistance localStorage)</span>
       <span class="footer-sep">•</span>
       <span>API Endpoints : <code>{{ apiUrl }}/pollutions</code> & <code>{{ apiUrl }}/users</code></span>
     </div>

@@ -5,6 +5,7 @@ import { Store } from '@ngxs/store';
 import { environment } from '../environments/environment';
 import { AuthState } from './store/auth.state';
 import { Login, Logout } from './store/auth.actions';
+import { FavoritesState } from './core/states/favorites/favorites.state';
 
 @Component({
   selector: 'app-root',
@@ -24,6 +25,7 @@ export class AppComponent {
   readonly isAuthenticated = this.store.selectSignal(AuthState.isAuthenticated);
   readonly username = this.store.selectSignal(AuthState.username);
   readonly currentUser = this.store.selectSignal(AuthState.user);
+  readonly countFavorites = this.store.selectSignal(FavoritesState.countFavorites);
 
   login(): void {
     this.store.dispatch(

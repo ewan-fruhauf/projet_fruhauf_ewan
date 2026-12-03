@@ -5,7 +5,24 @@
     <a routerLink="/pollutions" class="btn-back">
       <span>← Retour à la liste des signalements</span>
     </a>
+
+    @if (pollution()) {
+      <button
+        type="button"
+        class="btn-fav-detail"
+        [class.is-favorite]="isCurrentFavorite()"
+        (click)="onToggleFavorite()">
+        <span>{{ isCurrentFavorite() ? '★ Dans mes favoris' : '☆ Ajouter aux favoris' }}</span>
+      </button>
+    }
   </div>
+
+  @if (feedbackMessage()) {
+    <div class="toast-fav">
+      <span>★</span>
+      <span>{{ feedbackMessage() }}</span>
+    </div>
+  }
 
   <!-- État de chargement -->
   @if (isLoading()) {

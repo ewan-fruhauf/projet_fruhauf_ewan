@@ -2,8 +2,11 @@ import { Component, OnInit, ChangeDetectionStrategy, inject, signal, computed } 
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
+import { Store } from '@ngxs/store';
 import { PollutionService } from '../services/pollution.service';
 import { Pollution, PollutionType } from '../models/pollution.model';
+import { FavoritesState } from '../core/states/favorites/favorites.state';
+import { RemoveFavorite, ToggleFavorite } from '../core/states/favorites/favorites.actions';
 
 @Component({
   selector: 'app-pollution-list',
@@ -15,6 +18,7 @@ import { Pollution, PollutionType } from '../models/pollution.model';
 })
 export class PollutionListComponent implements OnInit {
   private pollutionService = inject(PollutionService);
+  private store = inject(Store);
   private router = inject(Router);
 
   // État des données avec Signals Angular
@@ -23,6 +27,9 @@ export class PollutionListComponent implements OnInit {
   errorMessage = signal<string | null>(null);
   deletingId = signal<number | string | null>(null);
   feedbackMessage = signal<{ text: string; type: 'success' | 'error' } | null>(null);
+
+  // Sélecteur NGXS pour connaître les IDs en favoris
+  readonly favoriteIds = this.store.selectSignal(FavoritesState.favoriteIds);
 
   // Filtres de recherche
   searchTerm = signal<string>('');
@@ -107,6 +114,22 @@ export class PollutionListComponent implements OnInit {
     this.selectedSort.set('recent');
   }
 
+  isFavorite(id: number | string): boolean {
+    return this.favoriteIds().has(String(id));
+  }
+
+  onToggleFavorite(pollution: Pollution, event: Event): void {
+    event.stopPropagation();
+    const wasFavorite = this.isFavorite(pollution.id);
+    this.store.dispatch(new ToggleFavorite(pollution));
+    this.showFeedback(
+      wasFavorite
+        ? `« ${pollution.titre} » retiré des favoris.`
+        : `« ${pollution.titre} » ajouté aux favoris ★`,
+      'success'
+    );
+  }
+
   onDelete(pollution: Pollution, event: Event): void {
     event.stopPropagation();
 
@@ -119,6 +142,7 @@ export class PollutionListComponent implements OnInit {
       next: () => {
         this.deletingId.set(null);
         this.pollutions.update(list => list.filter(p => p.id !== pollution.id));
+        this.store.dispatch(new RemoveFavorite(pollution.id));
         this.showFeedback(`Signalement #${pollution.id} supprimé avec succès.`, 'success');
       },
       error: (err) => {

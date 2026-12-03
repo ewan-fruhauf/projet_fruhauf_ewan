@@ -2,7 +2,7 @@ import { Routes } from '@angular/router';
 import { authGuard } from './guards/auth.guard';
 
 /**
- * Configuration des routes avec Lazy Loading (loadComponent) et protection par Guard (TP 05)
+ * Configuration des routes avec Lazy Loading (loadComponent) et protection par Guard
  */
 export const routes: Routes = [
   {
@@ -35,6 +35,12 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./pollution-form/pollution-form.component').then(m => m.PollutionFormComponent),
     title: 'Modifier un signalement de pollution'
+  },
+  {
+    path: 'favoris',
+    loadComponent: () =>
+      import('./favorites/favorites.component').then(m => m.FavoritesComponent),
+    title: 'Mes Favoris — Observatoire des Pollutions'
   },
   {
     path: 'users',
